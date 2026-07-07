@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List an Animal — Ultimate Global Quest Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  h1,h2,h3{font-family:Merriweather,serif;}
+
+
+  .page-head{max-width:720px;margin:0 auto;padding:46px 32px 10px;}
+  .page-head h1{font-size:30px;color:var(--green-dark);margin:0 0 8px;}
+  .page-head p{font-size:14.5px;color:rgba(31,35,32,0.6);margin:0;}
+  .alt-path{font-size:13px;margin-top:10px;}
+  .alt-path a{color:var(--green);font-weight:600;}
+
+  form{max-width:720px;margin:26px auto 80px;padding:0 32px;}
+  fieldset{border:none;padding:0;margin:0 0 30px;}
+  legend{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--brass-dark);margin-bottom:14px;padding:0;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
+  .field .hint{font-weight:400;color:rgba(31,35,32,0.5);font-size:12px;margin-left:4px;}
+
+  input, select, textarea{
+    width:100%;font-family:Inter,sans-serif;font-size:14px;padding:11px 13px;
+    border:1px solid var(--line-strong);border-radius:8px;background:#fff;color:var(--charcoal);
+  }
+  textarea{resize:vertical;min-height:90px;}
+  .toggle-row{display:flex;gap:10px;}
+  .toggle-btn{flex:1;padding:11px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;cursor:pointer;font-size:13.5px;font-weight:600;text-align:center;}
+  .toggle-btn.active{background:var(--green);color:#fff;border-color:var(--green);}
+
+  .upload-box{
+    border:1.5px dashed var(--line-strong);border-radius:10px;padding:26px;text-align:center;
+    font-size:13px;color:rgba(31,35,32,0.55);background:#fff;cursor:pointer;
+  }
+  .upload-box:hover{border-color:var(--brass);}
+
+  .privacy-note{
+    background:rgba(44,76,59,0.06);border:1px solid rgba(44,76,59,0.16);border-radius:10px;
+    padding:13px 16px;font-size:12.5px;line-height:1.55;color:var(--green-dark);margin-top:4px;
+  }
+  .submit-bar{display:flex;align-items:center;gap:14px;margin-top:10px;}
+
+  .success{
+    display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px;text-align:center;
+  }
+  .success.show{display:block;}
+  .success .check{font-size:40px;margin-bottom:10px;}
+
+
+  @media (width <=600px){ .field-row{grid-template-columns:1fr;} }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <span class="mark-badge">UGQ</span>
+      Ultimate Global Quest Exchange
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Browse Listings</a>
+      <a href="sell.html" class="current">Sell an Animal</a>
+      <a href="account.html">My Account</a>
+    </div>
+    <div><button type="button" class="btn btn-ghost" onclick="logOut()" style="background:transparent;border:1px solid rgba(31,35,32,0.22);color:#1F2320;font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:8px;cursor:pointer;">Log out</button></div>
+  </div>
+</nav>
+
+<div class="page-head">
+  <h1>List an animal</h1>
+  <p>Takes about two minutes. Your contact details are never shown publicly &mdash; only the town, price and specs are visible to buyers.</p>
+  <p class="alt-path">Prefer not to fill this in? <a href="#">WhatsApp or email us the details instead</a> and we'll build the listing for you.</p>
+</div>
+
+<form id="listingForm" onsubmit="return submitListing(event)">
+
+  <fieldset>
+    <legend>The animal</legend>
+    <div class="field-row">
+      <div class="field">
+        <label for="species">Species</label>
+        <select id="species" required>
+          <option value="">Select species</option>
+          <option>Cape Buffalo</option>
+          <option>Kudu</option>
+          <option>Sable</option>
+          <option>Blue Wildebeest</option>
+          <option>Impala</option>
+          <option>Warthog</option>
+          <option>Zebra</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="grade">Grade / size bracket</label>
+        <input id="grade" type="text" placeholder='e.g. 44" and above' required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Has this animal been measured? <span class="hint">e.g. digital caliper, tape</span></label>
+      <div class="toggle-row">
+        <button type="button" class="toggle-btn active" id="verYes" onclick="setVerified(true)">Yes, measured</button>
+        <button type="button" class="toggle-btn" id="verNo" onclick="setVerified(false)">Not yet measured</button>
+      </div>
+    </div>
+
+    <div class="field" id="measureField">
+      <label for="measurement">Measurement <span class="hint">inches</span></label>
+      <input id="measurement" type="number" step="0.1" placeholder="e.g. 46.5">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Price &amp; location</legend>
+    <div class="field-row">
+      <div class="field">
+        <label for="price">Price ask <span class="hint">ZAR, animal value only</span></label>
+        <input id="price" type="number" placeholder="e.g. 185000" required>
+      </div>
+      <div class="field">
+        <label for="province">Province</label>
+        <select id="province" required>
+          <option value="">Select province</option>
+          <option>Limpopo</option>
+          <option>Free State</option>
+          <option>North West</option>
+          <option>Eastern Cape</option>
+          <option>Western Cape</option>
+          <option>KwaZulu-Natal</option>
+          <option>Mpumalanga</option>
+          <option>Northern Cape</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="town">Town <span class="hint">shown to buyers so they know exactly where the listing is &mdash; your name and farm are not shown</span></label>
+      <input id="town" type="text" placeholder="e.g. Vaalwater" required>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Photos</legend>
+    <div class="upload-box" onclick="document.getElementById('photoInput').click()">
+      📷 Click to add photos &mdash; buyers are far more likely to enquire on listings with real photos
+    </div>
+    <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
+  </fieldset>
+
+  <fieldset>
+    <legend>Your contact details</legend>
+    <div class="field-row">
+      <div class="field">
+        <label for="cname">Your name</label>
+        <input id="cname" type="text" required>
+      </div>
+      <div class="field">
+        <label for="cphone">Phone / WhatsApp</label>
+        <input id="cphone" type="tel" required>
+      </div>
+    </div>
+    <div class="privacy-note">
+      🔒 This is for the Ultimate Global Quest Exchange team and, later, the confirmed buyer only &mdash; it is never shown on the public listing.
+    </div>
+  </fieldset>
+
+  <div class="submit-bar">
+    <button type="submit" class="btn btn-cta btn-lg">List this animal</button>
+    <button type="button" class="btn btn-ghost btn-lg" onclick="history.back()">Cancel</button>
+  </div>
+</form>
+
+<div class="page-head" id="successWrap">
+  <div class="success" id="successBlock">
+    <div class="check">✅</div>
+    <h3 style="margin:0 0 8px;">Listing submitted</h3>
+    <p style="color:rgba(31,35,32,0.6);font-size:14px;margin:0 0 18px;">It'll go live once our team does a quick review &mdash; usually same day.</p>
+    <button type="button" class="btn btn-cta" onclick="location.href='index.html'">Back to listings</button>
+  </div>
+</div>
+
+<footer><div class="footer-inner">&copy; 2026 Ultimate Global Quest Exchange. A Tekki (Pty) Ltd platform.</div></footer>
+
+<script>
+
+let currentUser = null;
+
+async function requireLogin(){
+  const user = await requireAuth();
+  currentUser = user;
+  return user;
+}
+
+async function submitListingApi(payload){
+  const { data, error } = await supabase.from('listings').insert({
+    seller_id: currentUser.id,
+    species: payload.species,
+    grade: payload.grade,
+    verified: payload.verified,
+    measurement: payload.measurement,
+    price: payload.price,
+    province: payload.province,
+    town: payload.town,
+    status: 'pending_review',
+  }).select().single();
+  if(error){ throw error; }
+  return data;
+}
+
+let isVerified = true;
+function setVerified(v){
+  isVerified = v;
+  document.getElementById('verYes').classList.toggle('active', v);
+  document.getElementById('verNo').classList.toggle('active', !v);
+  document.getElementById('measureField').style.display = v ? 'block' : 'none';
+}
+
+/** Real validation before we hit the database — trims whitespace,
+ *  checks required fields, and confirms the price is a sane number.
+ *  (The database also enforces `price not null` as a backstop, but
+ *  catching it here gives the seller a useful message instead of a
+ *  raw database error.) */
+function validateListing(payload){
+  if(!payload.species) return 'Choose a species.';
+  if(!payload.grade) return 'Enter a grade or size bracket.';
+  if(!payload.town) return 'Enter a town.';
+  if(!payload.province) return 'Choose a province.';
+  const price = Number(payload.price);
+  if(!payload.price || isNaN(price) || price <= 0) return 'Enter a valid price greater than zero.';
+  if(payload.verified && payload.measurement){
+    const m = Number(payload.measurement);
+    if(isNaN(m) || m <= 0) return 'Enter a valid measurement, or switch to "Not yet measured".';
+  }
+  return null;
+}
+
+const submitListing = guarded(async function(e){
+  e.preventDefault();
+  const user = await requireLogin();
+  if(!user) return false;
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const payload = {
+    species: document.getElementById('species').value.trim(),
+    grade: document.getElementById('grade').value.trim(),
+    verified: isVerified,
+    measurement: isVerified ? (document.getElementById('measurement').value.trim() || null) : null,
+    price: document.getElementById('price').value.trim(),
+    province: document.getElementById('province').value,
+    town: document.getElementById('town').value.trim(),
+  };
+
+  const validationError = validateListing(payload);
+  if(validationError){ toast(validationError, 'error'); return false; }
+
+  setBusy(submitBtn, true, 'Submitting…');
+  try {
+    await submitListingApi(payload);
+    document.getElementById('listingForm').style.display = 'none';
+    document.getElementById('successBlock').classList.add('show');
+  } catch(err){
+    setBusy(submitBtn, false);
+    toast('Could not submit listing: ' + err.message, 'error');
+  }
+  return false;
+});
+
+requireLogin();
+</script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cape Buffalo — Ultimate Global Quest Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+
+  .btn-block{width:100%;padding:14px;font-size:15px;border-radius:10px;}
+  .btn[disabled]{opacity:0.5;cursor:not-allowed;}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:0 32px;}
+  .crumb{padding:22px 32px 0;max-width:1100px;margin:0 auto;font-size:13px;color:rgba(31,35,32,0.55);}
+  .crumb a{color:var(--green);font-weight:600;}
+
+  .listing-layout{
+    max-width:1100px;margin:0 auto;padding:20px 32px 80px;
+    display:grid;grid-template-columns:1.4fr 1fr;gap:44px;align-items:start;
+  }
+
+  .gallery{border-radius:16px;overflow:hidden;height:380px;position:relative;
+    display:flex;align-items:center;justify-content:center;font-size:110px;
+  }
+  .gallery.is-sold{filter:grayscale(35%) brightness(0.8);}
+  .gallery-tag{position:absolute;top:16px;left:16px;}
+  .sold-stamp{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;}
+  .sold-stamp.show{display:flex;}
+
+  .sold-stamp span{
+    font-family:Merriweather,serif;font-weight:900;font-size:38px;letter-spacing:0.14em;
+    color:rgba(249,248,246,0.9);border:4px solid rgba(249,248,246,0.9);
+    padding:8px 30px;border-radius:8px;transform:rotate(-14deg);
+    text-transform:uppercase;background:rgba(31,35,32,0.3);
+  }
+
+  .sold-panel{
+    background:rgba(44,76,59,0.06);border:1px solid rgba(44,76,59,0.16);border-radius:10px;
+    padding:16px;font-size:13.5px;line-height:1.6;color:var(--green-dark);
+  }
+  .sold-panel b{display:block;font-size:15px;margin-bottom:4px;}
+
+  .title-row{display:flex;justify-content:space-between;align-items:flex-start;margin:26px 0 6px;}
+  .listing-title{font-size:30px;color:var(--green-dark);margin:0;}
+  .listing-sub{font-size:14px;color:rgba(31,35,32,0.6);margin:6px 0 0;display:flex;align-items:center;gap:6px;}
+  .wish-toggle{width:44px;height:44px;border-radius:10px;border:1px solid var(--line-strong);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;}
+  .wish-toggle svg{width:19px;height:19px;stroke:var(--charcoal);fill:none;}
+  .wish-toggle.active{background:rgba(255,90,0,0.1);border-color:var(--orange);}
+  .wish-toggle.active svg{fill:var(--orange);stroke:var(--orange);}
+
+  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0;}
+  .meta-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .meta-label{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(31,35,32,0.5);margin:0 0 4px;}
+  .meta-val{font-size:15px;font-weight:700;color:var(--charcoal);margin:0;}
+
+  .section-block{margin-top:30px;}
+  .section-block h3{font-size:16px;color:var(--green-dark);margin:0 0 10px;}
+  .section-block p{font-size:14.5px;line-height:1.65;color:rgba(31,35,32,0.75);margin:0;}
+
+  .listing-id{font-size:12px;color:rgba(31,35,32,0.45);margin-top:26px;}
+
+  /* ---- Purchase panel ---- */
+  .panel{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;
+    position:sticky;top:90px;
+  }
+  .panel-price{font-size:32px;font-weight:700;color:var(--green-dark);margin:0;}
+  .panel-price-note{font-size:12.5px;color:rgba(31,35,32,0.55);margin:2px 0 20px;}
+
+  .deposit-line{
+    display:flex;justify-content:space-between;font-size:13.5px;padding:10px 0;
+    border-top:1px dashed var(--line-strong);
+  }
+  .deposit-line.total{font-weight:700;border-top:1px solid var(--line-strong);}
+
+  .gate-note{
+    background:rgba(44,76,59,0.06);border:1px solid rgba(44,76,59,0.16);border-radius:10px;
+    padding:14px;font-size:13px;line-height:1.55;color:var(--green-dark);margin-bottom:16px;
+  }
+  .gate-note b{display:block;margin-bottom:3px;}
+  .panel-links{margin-top:14px;text-align:center;font-size:12.5px;}
+  .panel-links a{color:var(--green);font-weight:600;}
+
+  /* ---- Modal ---- */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(30,54,42,0.55);display:none;
+    align-items:center;justify-content:center;z-index:100;padding:20px;
+  }
+  .modal-bg.show{display:flex;}
+  .modal{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:28px;}
+  .modal h3{margin:0 0 6px;font-size:19px;color:var(--green-dark);}
+  .modal p.sub{font-size:13.5px;color:rgba(31,35,32,0.6);margin:0 0 20px;}
+  .step-dots{display:flex;gap:6px;margin-bottom:20px;}
+  .step-dots span{flex:1;height:4px;border-radius:2px;background:var(--line-strong);}
+  .step-dots span.active{background:var(--brass);}
+  .modal-close{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:rgba(31,35,32,0.4);}
+  .step-content{font-size:14px;line-height:1.6;color:rgba(31,35,32,0.8);}
+  .step-content b{color:var(--charcoal);}
+  .modal-actions{display:flex;gap:10px;margin-top:22px;}
+  .modal-actions .btn{flex:1;}
+
+
+  @media (width <=820px){
+    .listing-layout{grid-template-columns:1fr;}
+    .panel{position:static;}
+    .meta-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <span class="mark-badge">UGQ</span>
+      Ultimate Global Quest Exchange
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Browse Listings</a>
+      <a href="sell.html">Sell an Animal</a>
+      <a href="account.html">My Account</a>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="icon-btn" title="Wishlist" onclick="location.href='account.html'" aria-label="Wishlist">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1F2320" stroke-width="1.8"><path d="M12 21s-7.5-4.6-10-9.3C.5 8 2 4 6 4c2.3 0 3.8 1.3 4.9 2.8C12 5.3 13.5 4 15.8 4c4 0 5.7 4 4 7.7C19.5 16.4 12 21 12 21z"/></svg>
+        <span class="badge" id="navWishCount">2</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="loginToggle" onclick="toggleLogin()">Log in as buyer</button>
+    </div>
+  </div>
+</nav>
+
+<div class="crumb"><a href="index.html">Listings</a> / Cape Buffalo, 44" and above</div>
+
+<div class="listing-layout">
+  <div>
+    <div class="gallery" id="gallery" style="background:linear-gradient(135deg,#2C4C3B,#3d6b52);">
+      <span class="verified yes gallery-tag" id="galleryTag" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(44,76,59,0.9);color:#fff;">&#10003; Measured</span>
+      <div class="sold-stamp" id="soldStamp"><span>Sold</span></div>
+      <span id="galleryIcon">&#128027;</span>
+    </div>
+
+    <div class="title-row">
+      <div>
+        <h1 class="listing-title" id="listingTitle">Loading…</h1>
+        <p class="listing-sub" id="listingLocation">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.7-6-11a6 6 0 1112 0c0 5.3-6 11-6 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          <span id="listingLocationText"></span>
+        </p>
+      </div>
+      <button type="button" class="wish-toggle" id="wishBtn" onclick="toggleWish()" title="Save to Wishlist" aria-label="Save to Wishlist">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.5 8 2 4 6 4c2.3 0 3.8 1.3 4.9 2.8C12 5.3 13.5 4 15.8 4c4 0 5.7 4 4 7.7C19.5 16.4 12 21 12 21z"/></svg>
+      </button>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-card"><p class="meta-label">Species</p><p class="meta-val" id="metaSpecies">—</p></div>
+      <div class="meta-card"><p class="meta-label">Grade</p><p class="meta-val" id="metaGrade">—</p></div>
+      <div class="meta-card"><p class="meta-label">Permit path</p><p class="meta-val">Fast Lane &mdash; no permit</p></div>
+    </div>
+
+    <div class="section-block">
+      <h3>About this listing</h3>
+      <p id="listingAbout">Loading listing details&hellip;</p>
+    </div>
+
+    <div class="section-block">
+      <h3>Location</h3>
+      <p id="listingLocationNote">Exact farm and seller details are shared with the buyer once a reservation is confirmed &mdash; this keeps early browsing simple while protecting the seller's privacy.</p>
+    </div>
+
+    <p class="listing-id" id="listingIdLine">Listing ID: &mdash;</p>
+  </div>
+
+  <div class="panel">
+    <p class="panel-price" id="panelPrice">R —</p>
+    <p class="panel-price-note">Animal value &middot; excludes daily rates, accommodation &amp; add-ons</p>
+
+    <div id="soldPanel" class="sold-panel" style="display:none;margin-bottom:16px;">
+      <b>Sold</b>
+      This listing was sold on <span id="soldDateText">28 Jun 2026</span>. Kept visible for transparency &mdash; buyers and sellers can see what's already moved on the exchange.
+    </div>
+
+    <div id="gateBlock" class="gate-note">
+      <b>Members-only listing</b>
+      Reserving an animal requires an approved Ultimate Global Quest Exchange buyer profile. Apply once &mdash; it covers every future listing.
+    </div>
+
+    <div class="deposit-line" id="depositLine1" style="display:none;">
+      <span>Holding deposit (5%, non-refundable)</span><span>R 9,250</span>
+    </div>
+    <div class="deposit-line total" id="depositLine2" style="display:none;">
+      <span>Due today to reserve</span><span>R 9,250</span>
+    </div>
+
+    <button type="button" class="btn btn-cta btn-block" id="reserveBtn" onclick="openModal()">Apply for Membership</button>
+    <div class="panel-links"><a href="#">Ask a question about this listing</a></div>
+    <div class="panel-links"><a href="#" onclick="toggleSoldPreview();return false;" id="soldPreviewLink">Preview: show as sold</a></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">&copy; 2026 Ultimate Global Quest Exchange. A Tekki (Pty) Ltd platform.</div>
+</footer>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+
+const SPECIES_ICON = {"Cape Buffalo":"🐃","Kudu":"🦬","Sable":"🦌","Blue Wildebeest":"🐂","Impala":"🦌","Warthog":"🐗","Zebra":"🦓"};
+
+// Demo fallback listing, used only if no real ?id= is in the URL (e.g. when
+// opening this page directly). Once real listings exist, links from index.html
+// pass a real id and this block is skipped.
+let listing = {
+  id: null,
+  species: "Cape Buffalo",
+  grade: '44" and above',
+  town: "Vaalwater", province: "Limpopo",
+  price: 185000,
+  depositPct: 0.05,
+  verified: true,
+  status: "live",
+  soldDate: "28 Jun 2026",
+};
+
+let currentUser = null;
+let currentProfile = null;
+let wished = false;
+
+async function getListing(){
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  if(!id) return listing; // demo fallback
+
+  const { data, error } = await supabase.from('listings').select('*').eq('id', id).single();
+  if(error){
+    toast("Couldn't load that listing — showing a sample instead.", 'error');
+    return listing;
+  }
+  listing = {
+    id: data.id, species: data.species, grade: data.grade,
+    town: data.town, province: data.province, price: data.price,
+    depositPct: 0.05, verified: data.verified,
+    status: data.status, soldDate: data.sold_date,
+  };
+  return listing;
+}
+
+/** Populate the page from whatever `listing` currently holds — the one
+ *  place responsible for keeping the DOM in sync with the data, so a
+ *  real fetched listing is never left showing stale demo copy. */
+function renderListing(){
+  document.title = `${listing.species} — Ultimate Global Quest Exchange`;
+  document.getElementById('listingTitle').textContent = `${listing.species} — ${listing.grade || ''}`;
+  document.getElementById('listingLocationText').textContent = `${listing.town}, ${listing.province}`;
+  document.getElementById('metaSpecies').textContent = listing.species;
+  document.getElementById('metaGrade').textContent = listing.grade || '—';
+  document.getElementById('listingAbout').textContent =
+    `A ${listing.species.toLowerCase()} listed at ${listing.grade || 'the stated grade'}. ` +
+    (listing.verified ? 'Measurement verified by the seller. ' : 'Not yet independently verified. ') +
+    `Located in ${listing.town}, ${listing.province}.`;
+  document.getElementById('listingLocationNote').textContent =
+    `${listing.town}, ${listing.province}. Exact farm and seller details are shared with the buyer once a reservation is confirmed — this keeps early browsing simple while protecting the seller's privacy.`;
+  document.getElementById('listingIdLine').textContent = listing.id ? `Listing ID: ${listing.id}` : 'Sample listing';
+  document.getElementById('panelPrice').textContent = fmtZAR(listing.price);
+  document.getElementById('galleryIcon').textContent = SPECIES_ICON[listing.species] || '🦌';
+  document.getElementById('galleryTag').innerHTML =
+    (listing.verified ? '&#10003; Measured' : 'Unverified') + ' ';
+  document.getElementById('galleryTag').className = 'verified ' + (listing.verified ? 'yes' : 'no') + ' gallery-tag';
+
+  if(listing.status === 'sold'){
+    document.getElementById('gallery').classList.add('is-sold');
+    document.getElementById('soldStamp').classList.add('show');
+    document.getElementById('soldPanel').style.display = 'block';
+    document.getElementById('soldDateText').textContent = listing.soldDate || '';
+  }
+}
+
+const toggleWishlistApi = guarded(async function(id, isSaved){
+  if(!currentUser){ window.location.href = 'auth.html'; return; }
+  if(isSaved){
+    const { error } = await supabase.from('saved_listings').insert({ user_id: currentUser.id, listing_id: id });
+    if(error) throw error;
+  } else {
+    const { error } = await supabase.from('saved_listings').delete().eq('user_id', currentUser.id).eq('listing_id', id);
+    if(error) throw error;
+  }
+});
+
+async function reserveListingApi(id){
+  const deposit = Math.round(listing.price * listing.depositPct);
+  const { data, error } = await supabase.from('reservations').insert({
+    listing_id: id, buyer_id: currentUser.id, deposit_amount: deposit, status: 'pending_deposit'
+  }).select().single();
+  if(error) throw error;
+  const { error: updateErr } = await supabase.from('listings').update({ status: 'reserved' }).eq('id', id);
+  if(updateErr) console.error('Could not mark listing reserved:', updateErr.message);
+  return { reservationId: data.id, status: data.status };
+}
+
+function toggleLogin(){
+  if(currentUser){ logOut(); return; }
+  window.location.href = 'auth.html';
+}
+
+function renderGate(){
+  const gate = document.getElementById('gateBlock');
+  const reserveBtn = document.getElementById('reserveBtn');
+  const d1 = document.getElementById('depositLine1');
+  const d2 = document.getElementById('depositLine2');
+
+  if(listing.status === 'sold'){
+    gate.style.display = 'none';
+    d1.style.display = 'none';
+    d2.style.display = 'none';
+    reserveBtn.style.display = 'none';
+    return;
+  }
+  reserveBtn.style.display = 'block';
+  d1.querySelector('span:last-child').textContent = fmtZAR(Math.round(listing.price * listing.depositPct));
+  d2.querySelector('span:last-child').textContent = fmtZAR(Math.round(listing.price * listing.depositPct));
+
+  const isApprovedMember = currentProfile && currentProfile.membership_status === 'approved';
+
+  if(isApprovedMember){
+    gate.style.display = 'none';
+    d1.style.display = 'flex';
+    d2.style.display = 'flex';
+    reserveBtn.textContent = 'Reserve this listing';
+    reserveBtn.onclick = openModal;
+  } else {
+    gate.style.display = 'block';
+    d1.style.display = 'none';
+    d2.style.display = 'none';
+    reserveBtn.textContent = currentUser ? 'Membership pending approval' : 'Log in to reserve';
+    reserveBtn.onclick = () => window.location.href = 'auth.html';
+  }
+}
+
+function toggleSoldPreview(){
+  listing.status = listing.status === 'sold' ? 'live' : 'sold';
+  document.getElementById('gallery').classList.toggle('is-sold', listing.status === 'sold');
+  document.getElementById('soldStamp').classList.toggle('show', listing.status === 'sold');
+  document.getElementById('soldPanel').style.display = listing.status === 'sold' ? 'block' : 'none';
+  document.getElementById('soldDateText').textContent = listing.soldDate || '';
+  document.getElementById('soldPreviewLink').textContent = listing.status === 'sold' ? 'Preview: show as live' : 'Preview: show as sold';
+  renderGate();
+}
+
+const toggleWish = guarded(async function(){
+  const btn = document.getElementById('wishBtn');
+  setBusy(btn, true);
+  const next = !wished;
+  await toggleWishlistApi(listing.id, next);
+  wished = next;
+  setBusy(btn, false);
+  btn.classList.toggle('active', wished);
+});
+
+let modalStep = 1;
+function openModal(){
+  modalStep = 1;
+  renderModal();
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('show');
+}
+
+async function renderModal(){
+  const body = document.getElementById('modalBody');
+  const deposit = Math.round(listing.price * listing.depositPct);
+
+  if(modalStep === 1){
+    body.innerHTML = `
+      <div class="step-dots"><span class="active"></span><span></span><span></span></div>
+      <h3>Reserve this listing</h3>
+      <p class="sub">Step 1 of 3 &mdash; Holding deposit</p>
+      <div class="step-content">
+        Reserving pays a <b>non-refundable holding deposit of ${fmtZAR(deposit)}</b> (5% of the animal value). This takes the listing off the market while you and the outfitter confirm details.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="button" class="btn btn-cta" id="modalNextBtn" onclick="nextStep()">Pay deposit &amp; reserve</button>
+      </div>
+    `;
+  } else if(modalStep === 2){
+    const nextBtn = document.getElementById('modalNextBtn');
+    setBusy(nextBtn, true, 'Reserving…');
+    try {
+      const res = await reserveListingApi(listing.id);
+      window.__lastReservation = res;
+      body.innerHTML = `
+        <div class="step-dots"><span class="active"></span><span class="active"></span><span></span></div>
+        <h3>Confirm with the outfitter</h3>
+        <p class="sub">Step 2 of 3 &mdash; Reservation ${esc(res.reservationId)}</p>
+        <div class="step-content">
+          Deposit received. The seller's contact details are now unlocked so you can confirm dates, logistics and any final questions before the hunt.
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Do this later</button>
+          <button type="button" class="btn btn-cta" onclick="nextStep()">View contact details</button>
+        </div>
+      `;
+    } catch(err){
+      body.innerHTML = `<div class="step-content">Could not reserve: ${esc(err.message)}</div>
+        <div class="modal-actions"><button type="button" class="btn btn-cta" onclick="closeModal()">Close</button></div>`;
+    }
+  } else {
+    body.innerHTML = `
+      <div class="step-dots"><span class="active"></span><span class="active"></span><span class="active"></span></div>
+      <h3>You're set</h3>
+      <p class="sub">Step 3 of 3 &mdash; Close the deal</p>
+      <div class="step-content">
+        Reservation <b>${esc(window.__lastReservation?.reservationId)}</b> is confirmed. Coordinate directly with the outfitter to finalise the hunt &mdash; the remaining balance is settled with them, outside the exchange.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-cta" style="flex:1;" onclick="closeModal()">Done</button>
+      </div>
+    `;
+  }
+}
+function nextStep(){ modalStep++; renderModal(); }
+
+(async () => {
+  const session = await getSession();
+  if(session){
+    currentUser = session.user;
+    currentProfile = await getProfile(currentUser.id);
+    document.getElementById('loginToggle').textContent = 'Log out';
+  }
+  await getListing();
+  renderListing();
+  renderGate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — Ultimate Global Quest Exchange</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  html,body{margin:0;padding:0;height:100%;}
+
+  body{
+    background:var(--canvas);color:var(--charcoal);font-family:Inter,sans-serif;
+    display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;
+  }
+  h1,h2{font-family:Merriweather,serif;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px;max-width:400px;width:100%;}
+
+  .mark-badge{
+    width:44px;height:44px;border-radius:50%;background:var(--green-dark);color:var(--brass);
+    border:1.5px solid var(--brass);display:flex;align-items:center;justify-content:center;
+    font-family:Merriweather,serif;font-weight:900;font-size:13px;margin:0 auto 16px;
+  }
+  h1{font-size:22px;text-align:center;margin:0 0 4px;color:var(--green-dark);}
+  .sub{text-align:center;font-size:13.5px;color:rgba(31,35,32,0.55);margin:0 0 24px;}
+  .mode-tabs{display:flex;background:var(--canvas);border-radius:10px;padding:4px;margin-bottom:22px;}
+  .mode-tab{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;color:rgba(31,35,32,0.55);}
+  .mode-tab.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;}
+  input, select{width:100%;font-size:14px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;}
+  .role-row{display:flex;gap:8px;}
+  .role-btn{flex:1;padding:9px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;cursor:pointer;font-size:13px;font-weight:600;}
+  .role-btn.active{background:var(--green);color:#fff;border-color:var(--green);}
+  .btn{width:100%;padding:12px;border-radius:9px;border:none;font-weight:700;font-size:14.5px;cursor:pointer;background:var(--brass);color:var(--green-dark);margin-top:6px;}
+  .btn:hover{background:var(--brass-dark);}
+  .msg{font-size:13px;padding:10px 12px;border-radius:8px;margin-bottom:14px;display:none;}
+  .msg.error{background:rgba(255,90,0,0.1);color:#b3450c;display:block;}
+  .msg.success{background:rgba(44,76,59,0.1);color:var(--green-dark);display:block;}
+  .signup-only{display:none;}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="mark-badge">UGQ</div>
+  <h1>Ultimate Global Quest Exchange</h1>
+  <p class="sub">Sign in to browse, list, or manage the exchange.</p>
+
+  <div class="mode-tabs">
+    <div class="mode-tab active" id="tabLogin" onclick="showTab('login')">Log In</div>
+    <div class="mode-tab" id="tabSignup" onclick="showTab('signup')">Sign Up</div>
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="field">
+    <label>Email</label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="At least 6 characters" autocomplete="current-password">
+  </div>
+
+  <div class="field signup-only" id="signupExtra">
+    <label>I am a...</label>
+    <div class="role-row">
+      <button type="button" class="role-btn active" id="roleBuyer" onclick="setRole('buyer')">Buyer / PH</button>
+      <button type="button" class="role-btn" id="roleSeller" onclick="setRole('seller')">Seller / Landowner</button>
+    </div>
+  </div>
+
+  <button type="button" class="btn" id="submitBtn" onclick="submitForm()">Log In</button>
+</div>
+
+<script>
+
+let mode = 'login';
+let selectedRole = 'buyer';
+
+function showTab(m){
+  mode = m;
+  document.getElementById('tabLogin').classList.toggle('active', m === 'login');
+  document.getElementById('tabSignup').classList.toggle('active', m === 'signup');
+  document.getElementById('signupExtra').style.display = m === 'signup' ? 'block' : 'none';
+  document.getElementById('submitBtn').textContent = m === 'signup' ? 'Create Account' : 'Log In';
+  document.getElementById('password').setAttribute('autocomplete', m === 'signup' ? 'new-password' : 'current-password');
+  hideMsg();
+}
+function setRole(r){
+  selectedRole = r;
+  document.getElementById('roleBuyer').classList.toggle('active', r === 'buyer');
+  document.getElementById('roleSeller').classList.toggle('active', r === 'seller');
+}
+function showMsg(text, type){
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+function hideMsg(){
+  document.getElementById('msg').className = 'msg';
+}
+
+/** Client-side checks are a UX nicety only — Supabase Auth enforces
+ *  the real rules (password length, unique email, etc.) server-side
+ *  regardless of what passes here. */
+function validateForm(email, password){
+  if(!email || !password) return 'Enter an email and password.';
+  if(!looksLikeEmail(email)) return 'Enter a valid email address.';
+  if(password.length < 6) return 'Password must be at least 6 characters.';
+  return null;
+}
+
+const submitForm = guarded(async function(){
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('submitBtn');
+
+  const validationError = validateForm(email, password);
+  if(validationError){ showMsg(validationError, 'error'); return; }
+
+  hideMsg();
+  setBusy(btn, true, mode === 'signup' ? 'Creating account…' : 'Logging in…');
+
+  if(mode === 'signup'){
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if(error){ showMsg(error.message, 'error'); setBusy(btn, false); return; }
+    // Set the chosen role on the profile row the database trigger just created
+    if(data.user){
+      const { error: roleErr } = await supabase.from('profiles').update({ role: selectedRole }).eq('id', data.user.id);
+      if(roleErr) console.error('Could not set role:', roleErr.message);
+    }
+    showMsg('Account created. Check your email to confirm, then log in.', 'success');
+    showTab('login');
+    setBusy(btn, false);
+  } else {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if(error){ showMsg(error.message, 'error'); setBusy(btn, false); return; }
+    const profile = await getProfile(data.user.id);
+    if(profile?.role === 'admin') window.location.href = 'admin.html';
+    else if(profile?.role === 'seller') window.location.href = 'sell.html';
+    else window.location.href = 'account.html';
+  }
+});
+
+// If already logged in, skip straight to the right place
+(async () => {
+  const session = await getSession();
+  if(!session) return;
+  const profile = await getProfile(session.user.id);
+  window.location.href = profile?.role === 'admin' ? 'admin.html' : 'account.html';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — Ultimate Global Quest Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  h1,h2,h3{font-family:Merriweather,serif;}
+
+
+  .wrap{max-width:980px;margin:0 auto;padding:40px 32px 80px;}
+  .page-head h1{font-size:28px;color:var(--green-dark);margin:0 0 4px;}
+  .page-head p{font-size:14px;color:rgba(31,35,32,0.6);margin:0 0 30px;}
+
+
+  .alert-form{
+    display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px;background:#fff;
+    border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:22px;align-items:end;
+  }
+  .alert-form .field label{font-size:11.5px;font-weight:600;display:block;margin-bottom:5px;color:rgba(31,35,32,0.6);}
+
+  .alert-form select, .alert-form input{
+    width:100%;font-size:13.5px;padding:9px 10px;border:1px solid var(--line-strong);border-radius:7px;
+  }
+
+  .alert-card{
+    display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:16px 18px;margin-bottom:12px;
+  }
+  .alert-crit{font-size:14px;font-weight:600;color:var(--green-dark);}
+  .alert-meta{font-size:12.5px;color:rgba(31,35,32,0.55);margin-top:3px;}
+
+  .alert-match{
+    font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;
+    background:rgba(255,90,0,0.12);color:var(--orange);margin-right:12px;
+  }
+  .alert-match.none{background:rgba(31,35,32,0.06);color:rgba(31,35,32,0.45);}
+  .remove-btn{background:none;border:none;color:rgba(31,35,32,0.4);cursor:pointer;font-size:18px;}
+  .remove-btn:hover{color:var(--orange);}
+
+  .saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;}
+  .saved-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .saved-photo{height:100px;display:flex;align-items:center;justify-content:center;font-size:38px;}
+  .saved-body{padding:12px 14px;}
+  .saved-sp{font-weight:700;font-size:14px;color:var(--green-dark);margin:0;}
+  .saved-loc{font-size:12px;color:rgba(31,35,32,0.55);margin:3px 0 8px;}
+  .saved-foot{display:flex;justify-content:space-between;align-items:center;}
+  .saved-price{font-weight:700;font-size:14px;}
+
+  .pref-row{
+    display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:16px 18px;margin-bottom:12px;
+  }
+  .pref-label{font-size:14px;font-weight:600;}
+  .pref-sub{font-size:12.5px;color:rgba(31,35,32,0.55);margin-top:2px;}
+  .switch{position:relative;width:42px;height:24px;flex:none;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:var(--line-strong);border-radius:24px;cursor:pointer;transition:.2s;}
+  .slider::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+  input:checked + .slider{background:var(--green);}
+  input:checked + .slider::before{transform:translateX(18px);}
+
+
+  @media (width <=700px){ .alert-form{grid-template-columns:1fr 1fr;} }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <span class="mark-badge">UGQ</span>
+      Ultimate Global Quest Exchange
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Browse Listings</a>
+      <a href="sell.html">Sell an Animal</a>
+      <a href="account.html" class="current">My Account</a>
+    </div>
+    <div><button type="button" class="btn btn-ghost" onclick="logOut()" style="background:transparent;border:1px solid rgba(31,35,32,0.22);color:#1F2320;font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:8px;cursor:pointer;">Log out</button></div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="page-head">
+    <h1>My account</h1>
+    <p>Manage your saved searches, favourited listings and how you're notified.</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="alerts" onclick="showTab('alerts')">Wishlist Alerts</div>
+    <div class="tab" data-tab="saved" onclick="showTab('saved')">Saved Listings</div>
+    <div class="tab" data-tab="prefs" onclick="showTab('prefs')">Notifications</div>
+  </div>
+
+  <div class="tab-panel active" id="tab-alerts">
+    <div class="alert-form">
+      <div class="field">
+        <label>Species</label>
+        <select id="newSpecies">
+          <option>Kudu</option><option>Cape Buffalo</option><option>Sable</option>
+          <option>Blue Wildebeest</option><option>Impala</option><option>Warthog</option><option>Zebra</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Max price (ZAR)</label>
+        <input id="newMax" type="number" placeholder="e.g. 40000">
+      </div>
+      <div class="field">
+        <label>Province</label>
+        <select id="newProv">
+          <option value="">Any province</option>
+          <option>Limpopo</option><option>Free State</option><option>North West</option><option>Eastern Cape</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-cta" onclick="addAlert()">+ Add alert</button>
+    </div>
+    <div id="alertList"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-saved">
+    <div class="saved-grid" id="savedGrid"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-prefs">
+    <div class="pref-row">
+      <div><div class="pref-label">Email notifications</div><div class="pref-sub">Get an email the moment a Wishlist match goes live</div></div>
+      <label class="switch"><input type="checkbox" checked id="prefEmail"><span class="slider"></span></label>
+    </div>
+    <div class="pref-row">
+      <div><div class="pref-label">WhatsApp notifications</div><div class="pref-sub">Faster, but only for high-priority matches</div></div>
+      <label class="switch"><input type="checkbox" id="prefWhatsapp"><span class="slider"></span></label>
+    </div>
+    <div class="pref-row">
+      <div><div class="pref-label">Weekly digest</div><div class="pref-sub">One email each Monday summarising new listings in your categories</div></div>
+      <label class="switch"><input type="checkbox" checked id="prefDigest"><span class="slider"></span></label>
+    </div>
+  </div>
+</div>
+
+<footer><div class="footer-inner">&copy; 2026 Ultimate Global Quest Exchange. A Tekki (Pty) Ltd platform.</div></footer>
+
+<script>
+
+let currentUser = null;
+let alerts = [];
+let savedListings = [];
+
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+const loadAlerts = guarded(async function(){
+  const { data, error } = await supabase
+    .from('wishlist_alerts')
+    .select('id, species, max_price, province')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: false });
+  if(error) throw error;
+  alerts = data || [];
+  renderAlerts();
+});
+
+function renderAlerts(){
+  const list = document.getElementById('alertList');
+  list.innerHTML = '';
+  alerts.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'alert-card';
+    div.innerHTML = `
+      <div>
+        <div class="alert-crit">${esc(a.species)}${a.max_price ? ', under ' + fmtZAR(a.max_price) : ''}</div>
+        <div class="alert-meta">${a.province ? esc(a.province) : 'Any province'}</div>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <button type="button" class="remove-btn" data-id="${esc(a.id)}" title="Remove alert" aria-label="Remove alert">&times;</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => removeAlert(btn.dataset.id));
+  });
+}
+
+const addAlert = guarded(async function(){
+  const species = document.getElementById('newSpecies').value;
+  const maxRaw = document.getElementById('newMax').value.trim();
+  const province = document.getElementById('newProv').value || null;
+
+  if(maxRaw && (isNaN(Number(maxRaw)) || Number(maxRaw) <= 0)){
+    toast('Enter a valid max price, or leave it blank.', 'error');
+    return;
+  }
+  const max_price = maxRaw ? parseInt(maxRaw, 10) : null;
+
+  const { error } = await supabase.from('wishlist_alerts').insert({
+    user_id: currentUser.id, species, max_price, province
+  });
+  if(error) throw error;
+  document.getElementById('newMax').value = '';
+  toast('Alert saved.', 'success');
+  loadAlerts();
+});
+
+const removeAlert = guarded(async function(id){
+  const { error } = await supabase.from('wishlist_alerts').delete().eq('id', id);
+  if(error) throw error;
+  loadAlerts();
+});
+
+const loadSaved = guarded(async function(){
+  const { data, error } = await supabase
+    .from('saved_listings')
+    .select('listing_id, listings(id, species, grade, town, province, price)')
+    .eq('user_id', currentUser.id);
+  if(error) throw error;
+  savedListings = (data || []).map(r => r.listings).filter(Boolean);
+  renderSaved();
+});
+
+function renderSaved(){
+  const grid = document.getElementById('savedGrid');
+  grid.innerHTML = '';
+  if(savedListings.length === 0){
+    grid.innerHTML = '<p style="color:rgba(31,35,32,0.5);font-size:13.5px;">No saved listings yet — heart a listing from the home page to save it here.</p>';
+    return;
+  }
+  savedListings.forEach(l => {
+    const card = document.createElement('div');
+    card.className = 'saved-card';
+    card.innerHTML = `
+      <div class="saved-photo" style="background:linear-gradient(135deg,#1E362A,#2C4C3B);">🦌</div>
+      <div class="saved-body">
+        <p class="saved-sp">${esc(l.species)}</p>
+        <p class="saved-loc">${esc(l.grade)} &middot; ${esc(l.town)}, ${esc(l.province)}</p>
+        <div class="saved-foot">
+          <span class="saved-price">${fmtZAR(l.price)}</span>
+          <button type="button" class="btn btn-ghost btn-sm" data-id="${esc(l.id)}">View</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll('button[data-id]').forEach(btn => {
+    btn.addEventListener('click', () => { window.location.href = `listing.html?id=${encodeURIComponent(btn.dataset.id)}`; });
+  });
+}
+
+const updatePrefsApi = guarded(async function(payload){
+  const { error } = await supabase.from('profiles').update({ notification_prefs: payload }).eq('id', currentUser.id);
+  if(error) throw error;
+});
+['prefEmail','prefWhatsapp','prefDigest'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => {
+    updatePrefsApi({
+      email: document.getElementById('prefEmail').checked,
+      whatsapp: document.getElementById('prefWhatsapp').checked,
+      digest: document.getElementById('prefDigest').checked,
+    });
+  });
+});
+
+(async () => {
+  const user = await requireAuth();
+  if(!user) return;
+  currentUser = user;
+  loadAlerts();
+  loadSaved();
+})();
+</script>
+</body>
+</html>

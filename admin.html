@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Ultimate Global Quest Exchange</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  nav{position:sticky;top:0;z-index:50;background:var(--green-dark);color:#fff;}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;max-width:1200px;margin:0 auto;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:Merriweather,serif;font-weight:700;font-size:17px;}
+
+  .mark-badge{width:32px;height:32px;border-radius:50%;background:var(--brass);color:var(--green-dark);
+    display:flex;align-items:center;justify-content:center;font-family:Merriweather,serif;font-weight:900;font-size:10px;}
+  .badge-admin{background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:8px;}
+  .btn{font-family:Inter,sans-serif;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:8px;cursor:pointer;border:none;}
+  .btn-ghost{background:rgba(255,255,255,0.1);color:#fff;}
+
+  .gate{max-width:440px;margin:80px auto;text-align:center;padding:0 20px;}
+  .gate h2{color:var(--green-dark);}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:32px;}
+  .page-head h1{font-size:26px;color:var(--green-dark);margin:0 0 4px;}
+  .page-head p{font-size:14px;color:rgba(31,35,32,0.6);margin:0 0 26px;}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(31,35,32,0.5);padding:12px 16px;background:rgba(44,76,59,0.03);border-bottom:1px solid var(--line);}
+  td{padding:12px 16px;font-size:13.5px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-block;}
+  .pill.pending{background:rgba(212,163,115,0.25);color:var(--brass-dark);}
+  .pill.live{background:rgba(44,76,59,0.12);color:var(--green);}
+  .pill.sold{background:rgba(31,35,32,0.08);color:rgba(31,35,32,0.5);}
+  .pill.rejected{background:rgba(255,90,0,0.1);color:var(--orange);}
+  .pill.applicant{background:rgba(212,163,115,0.25);color:var(--brass-dark);}
+  .pill.approved{background:rgba(44,76,59,0.12);color:var(--green);}
+  .row-actions{display:flex;gap:6px;}
+  .btn-sm{padding:6px 12px;font-size:12px;border-radius:6px;border:none;cursor:pointer;font-weight:600;}
+  .btn-approve{background:var(--green);color:#fff;}
+  .btn-reject{background:rgba(255,90,0,0.12);color:var(--orange);}
+  .empty{padding:30px;text-align:center;color:rgba(31,35,32,0.45);font-size:13.5px;}
+  select.role-select{font-size:12.5px;padding:5px 8px;border-radius:6px;border:1px solid var(--line-strong);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo"><span class="mark-badge">UGQ</span> Ultimate Global Quest Exchange <span class="badge-admin">ADMIN</span></div>
+    <button type="button" class="btn btn-ghost" onclick="logOut()">Log out</button>
+  </div>
+</nav>
+
+<div id="gateBlock" class="gate" style="display:none;">
+  <h2>Admins only</h2>
+  <p style="color:rgba(31,35,32,0.6);">This area is restricted. <a href="auth.html" style="color:var(--green);font-weight:600;">Log in</a> with an admin account.</p>
+</div>
+
+<div id="adminContent" class="wrap" style="display:none;">
+  <div class="page-head">
+    <h1>Admin portal</h1>
+    <p>Review new listings, manage member approvals, and oversee the exchange.</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="review" onclick="showTab('review')">Listing Review <span id="pendingCount"></span></div>
+    <div class="tab" data-tab="users" onclick="showTab('users')">User Approvals</div>
+    <div class="tab" data-tab="listings" onclick="showTab('listings')">All Listings</div>
+  </div>
+
+  <div class="tab-panel active" id="tab-review">
+    <table>
+      <thead><tr><th>Species</th><th>Price</th><th>Location</th><th>Submitted by</th><th></th></tr></thead>
+      <tbody id="reviewBody"></tbody>
+    </table>
+    <div id="reviewEmpty" class="empty" style="display:none;">No listings waiting for review.</div>
+  </div>
+
+  <div class="tab-panel" id="tab-users">
+    <table>
+      <thead><tr><th>Email</th><th>Role</th><th>Membership</th><th></th></tr></thead>
+      <tbody id="usersBody"></tbody>
+    </table>
+  </div>
+
+  <div class="tab-panel" id="tab-listings">
+    <table>
+      <thead><tr><th>Species</th><th>Price</th><th>Location</th><th>Status</th><th></th></tr></thead>
+      <tbody id="listingsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+const loadReviewQueue = guarded(async function(){
+  const { data, error } = await supabase
+    .from('listings')
+    .select('id, species, grade, price, town, province, seller_id, profiles(email)')
+    .eq('status', 'pending_review')
+    .order('created_at', { ascending: true });
+  if(error) throw error;
+
+  const body = document.getElementById('reviewBody');
+  const empty = document.getElementById('reviewEmpty');
+  body.innerHTML = '';
+  document.getElementById('pendingCount').textContent = data && data.length ? `(${data.length})` : '';
+
+  if(!data || data.length === 0){ empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  data.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${esc(row.species)}</b><br><span style="color:rgba(31,35,32,0.5);font-size:12px;">${esc(row.grade)}</span></td>
+      <td>${fmtZAR(row.price)}</td>
+      <td>${esc(row.town)}, ${esc(row.province)}</td>
+      <td>${esc(row.profiles?.email) || 'unknown'}</td>
+      <td>
+        <div class="row-actions">
+          <button type="button" class="btn-sm btn-approve" data-id="${esc(row.id)}" data-action="live">Approve</button>
+          <button type="button" class="btn-sm btn-reject" data-id="${esc(row.id)}" data-action="rejected">Reject</button>
+        </div>
+      </td>
+    `;
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll('button[data-action]').forEach(btn => {
+    btn.addEventListener('click', () => setStatus(btn.dataset.id, btn.dataset.action, btn));
+  });
+});
+
+const setStatus = guarded(async function(id, status, btn){
+  setBusy(btn, true, '…');
+  const { error } = await supabase.from('listings').update({ status }).eq('id', id);
+  if(error){ setBusy(btn, false); throw error; }
+  toast(status === 'live' ? 'Listing approved.' : 'Listing updated.', 'success');
+  await Promise.all([loadReviewQueue(), loadAllListings()]);
+});
+
+const loadUsers = guarded(async function(){
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, email, role, membership_status')
+    .order('created_at', { ascending: false });
+  if(error) throw error;
+
+  const body = document.getElementById('usersBody');
+  body.innerHTML = '';
+  if(!data) return;
+
+  data.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${esc(u.email) || '—'}</td>
+      <td>
+        <select class="role-select" data-id="${esc(u.id)}" data-field="role">
+          <option value="buyer" ${u.role==='buyer'?'selected':''}>Buyer</option>
+          <option value="seller" ${u.role==='seller'?'selected':''}>Seller</option>
+          <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+        </select>
+      </td>
+      <td><span class="pill ${esc(u.membership_status)}">${esc(u.membership_status)}</span></td>
+      <td>
+        <div class="row-actions">
+          <button type="button" class="btn-sm btn-approve" data-id="${esc(u.id)}" data-field="membership_status" data-value="approved">Approve</button>
+          <button type="button" class="btn-sm btn-reject" data-id="${esc(u.id)}" data-field="membership_status" data-value="rejected">Reject</button>
+        </div>
+      </td>
+    `;
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll('select[data-field]').forEach(sel => {
+    sel.addEventListener('change', () => updateUser(sel.dataset.id, sel.dataset.field, sel.value));
+  });
+  body.querySelectorAll('button[data-field]').forEach(btn => {
+    btn.addEventListener('click', () => updateUser(btn.dataset.id, btn.dataset.field, btn.dataset.value, btn));
+  });
+});
+
+const updateUser = guarded(async function(id, field, value, btn){
+  setBusy(btn, true, '…');
+  const { error } = await supabase.from('profiles').update({ [field]: value }).eq('id', id);
+  setBusy(btn, false);
+  if(error) throw error;
+  toast('User updated.', 'success');
+  loadUsers();
+});
+
+const loadAllListings = guarded(async function(){
+  const { data, error } = await supabase
+    .from('listings')
+    .select('id, species, grade, price, town, province, status')
+    .order('created_at', { ascending: false });
+  if(error) throw error;
+
+  const body = document.getElementById('listingsBody');
+  body.innerHTML = '';
+  if(!data) return;
+
+  data.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${esc(row.species)}</b><br><span style="color:rgba(31,35,32,0.5);font-size:12px;">${esc(row.grade)}</span></td>
+      <td>${fmtZAR(row.price)}</td>
+      <td>${esc(row.town)}, ${esc(row.province)}</td>
+      <td><span class="pill ${esc(row.status)}">${esc(row.status.replace('_',' '))}</span></td>
+      <td>
+        <div class="row-actions">
+          ${row.status === 'live' ? `<button type="button" class="btn-sm btn-reject" data-id="${esc(row.id)}" data-action="sold">Mark sold</button>` : ''}
+        </div>
+      </td>
+    `;
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll('button[data-action]').forEach(btn => {
+    btn.addEventListener('click', () => setStatus(btn.dataset.id, btn.dataset.action, btn));
+  });
+});
+
+(async () => {
+  const admin = await (async () => {
+    const session = await getSession();
+    if(!session){ document.getElementById('gateBlock').style.display = 'block'; return null; }
+    const profile = await getProfile(session.user.id);
+    if(!profile || profile.role !== 'admin'){ document.getElementById('gateBlock').style.display = 'block'; return null; }
+    return { session, profile };
+  })();
+  if(!admin) return;
+
+  document.getElementById('adminContent').style.display = 'block';
+  loadReviewQueue();
+  loadUsers();
+  loadAllListings();
+})();
+</script>
+</body>
+</html>

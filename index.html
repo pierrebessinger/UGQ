@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Global Quest Exchange — The Wildlife Trading Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:72px 32px 0;max-width:1180px;margin:0 auto;
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:56px;align-items:center;
+  }
+
+  .eyebrow{
+    font-size:12px;letter-spacing:0.14em;text-transform:uppercase;font-weight:700;
+    color:var(--green);display:flex;align-items:center;gap:8px;margin-bottom:18px;
+  }
+  .eyebrow::before{content:'';width:7px;height:7px;background:var(--orange);border-radius:50%;display:inline-block;}
+
+  .hero h1{
+    font-size:52px;line-height:1.08;margin:0 0 20px;color:var(--green-dark);letter-spacing:-0.01em;
+  }
+  .hero h1 em{font-style:italic;color:var(--brass-dark);}
+  .hero p{font-size:17px;line-height:1.65;color:rgba(31,35,32,0.75);max-width:480px;margin:0 0 32px;}
+  .hero-ctas{display:flex;gap:14px;}
+
+  .btn-textlink{
+    display:inline-flex;align-items:center;font-size:14px;font-weight:600;
+    color:var(--green);padding:14px 4px;opacity:0.75;
+  }
+  .btn-textlink:hover{opacity:1;}
+
+  .hero-panel{
+    background:var(--green-dark);border-radius:16px;padding:26px;color:#fff;
+    box-shadow:0 24px 60px -20px rgba(30,54,42,0.5);
+  }
+  .hero-panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .hero-panel-top span{font-size:12px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6;}
+  .live-dot{width:7px;height:7px;background:#5CE87A;border-radius:50%;display:inline-block;margin-right:6px;animation:pulse 1.6s infinite;}
+
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+
+  .panel-row{
+    display:flex;justify-content:space-between;align-items:center;padding:11px 0;
+    border-bottom:1px solid rgba(255,255,255,0.09);font-size:14px;
+  }
+  .panel-row:last-child{border-bottom:none;}
+  .panel-row .sp{font-weight:600;}
+  .panel-row .meta{opacity:0.55;font-size:12px;margin-left:8px;}
+  .panel-row .price{font-weight:700;font-variant-numeric:tabular-nums;}
+  .price.up{color:#7FE29A;}
+  .price.flat{color:#E8C99A;}
+
+  /* ---------- TICKER ---------- */
+  .ticker-wrap{
+    margin-top:56px;background:var(--green);overflow:hidden;
+    border-top:1px solid rgba(255,255,255,0.08);border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+
+  .ticker{
+    display:flex;white-space:nowrap;animation:scroll 32s linear infinite;
+    padding:13px 0;
+  }
+  .ticker:hover{animation-play-state:paused;}
+
+  @keyframes scroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-50%);}
+  }
+
+  .ticker-item{
+    display:inline-flex;align-items:center;gap:8px;padding:0 26px;
+    border-right:1px solid rgba(255,255,255,0.12);color:#fff;font-size:13px;
+  }
+  .ticker-item b{font-weight:700;}
+  .ticker-item .t-up{color:#7FE29A;}
+  .ticker-item .t-down{color:#FF8F6B;}
+
+  /* ---------- SECTION LABEL ---------- */
+  .section{padding:64px 32px;max-width:1180px;margin:0 auto;}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:30px;flex-wrap:wrap;gap:16px;}
+  .section-head h2{font-size:28px;color:var(--green-dark);margin:0;}
+  .section-head p{margin:6px 0 0;color:rgba(31,35,32,0.6);font-size:14px;}
+
+  /* ---------- FILTER BAR ---------- */
+  .filter-bar{
+    display:flex;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:16px;margin-bottom:28px;
+  }
+
+  .filter-bar select, .filter-bar input{
+    font-family:Inter,sans-serif;font-size:13px;padding:9px 12px;border-radius:7px;
+    border:1px solid var(--line-strong);background:var(--canvas);color:var(--charcoal);min-width:130px;
+  }
+  .filter-bar .grow{flex:1;min-width:180px;}
+  .filter-bar button{margin-left:auto;}
+
+  /* ---------- TILE GRID ---------- */
+  .listing-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;
+  }
+
+  .tile{
+    background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    transition:box-shadow .15s, transform .15s;
+  }
+  .tile:hover{box-shadow:0 14px 30px -12px rgba(30,54,42,0.25);transform:translateY(-2px);}
+
+  .tile-photo{
+    position:relative;height:150px;display:flex;align-items:center;justify-content:center;
+    font-size:52px;
+  }
+
+  .tile-verified{
+    position:absolute;top:10px;left:10px;
+  }
+
+  .tile-wish{
+    position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:8px;
+    border:none;background:rgba(249,248,246,0.9);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:all .15s;
+    backdrop-filter:blur(2px);
+  }
+  .tile-wish svg{width:15px;height:15px;stroke:var(--charcoal);fill:none;}
+  .tile-wish.active{background:rgba(255,90,0,0.12);}
+  .tile-wish.active svg{fill:var(--orange);stroke:var(--orange);}
+  .tile-body{padding:14px 16px 16px;}
+  .tile-species{font-weight:700;font-size:15px;color:var(--green-dark);margin:0 0 2px;}
+  .tile-grade{font-size:12.5px;color:rgba(31,35,32,0.55);margin:0 0 10px;}
+
+  .tile-location{
+    font-size:12px;color:rgba(31,35,32,0.55);display:flex;align-items:center;gap:5px;margin-bottom:12px;
+  }
+  .tile-foot{display:flex;align-items:center;justify-content:space-between;}
+  .tile-price{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;color:var(--charcoal);}
+
+  .verified{
+    display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+    padding:4px 9px;border-radius:20px;letter-spacing:0.02em;
+  }
+  .verified.yes{background:rgba(44,76,59,0.88);color:#fff;}
+  .verified.no{background:rgba(249,248,246,0.85);color:var(--charcoal);}
+
+  .buy-btn{
+    font-size:12px;font-weight:700;padding:8px 14px;border-radius:7px;
+    background:var(--brass);border:none;cursor:pointer;color:var(--green-dark);
+  }
+  .buy-btn:hover{background:var(--brass-dark);}
+
+  /* ---------- SOLD STATE ---------- */
+  .tile.is-sold .tile-photo{filter:grayscale(35%) brightness(0.85);}
+  .tile.is-sold .tile-body{opacity:0.72;}
+
+  .sold-stamp{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    pointer-events:none;
+  }
+
+  .sold-stamp span{
+    font-family:Merriweather,serif;font-weight:900;font-size:22px;letter-spacing:0.12em;
+    color:rgba(249,248,246,0.88);border:3px solid rgba(249,248,246,0.88);
+    padding:5px 18px;border-radius:6px;transform:rotate(-14deg);
+    text-transform:uppercase;background:rgba(31,35,32,0.28);
+  }
+  .sold-date{font-size:11.5px;color:rgba(31,35,32,0.5);margin-top:2px;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+
+  .how-card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;
+  }
+
+  .how-card .num{
+    font-family:Merriweather,serif;font-size:13px;color:var(--brass-dark);font-weight:700;
+    margin-bottom:14px;
+  }
+  .how-card h3{font-size:17px;margin:0 0 10px;color:var(--green-dark);}
+  .how-card p{font-size:13.5px;line-height:1.6;color:rgba(31,35,32,0.65);margin:0;}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--green-dark);color:rgba(255,255,255,0.7);padding:48px 32px 28px;margin-top:40px;}
+  .footer-inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;}
+  footer .logo{color:#fff;}
+  .footer-links{display:flex;gap:40px;font-size:13px;flex-wrap:wrap;}
+  .footer-links div h4{color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 12px;}
+  .footer-links div a{display:block;padding:4px 0;opacity:0.7;}
+  .footer-links div a:hover{opacity:1;}
+  .footer-bottom{max-width:1180px;margin:32px auto 0;padding-top:20px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;opacity:0.5;}
+
+  @media (width <=900px){
+    .hero{grid-template-columns:1fr;padding-top:44px;}
+    .nav-links{display:none;}
+    .hero h1{font-size:36px;}
+    .how-grid{grid-template-columns:1fr;}
+    .listing-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;}
+    .filter-bar button{margin-left:0;}
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <span class="mark-badge">UGQ</span>
+      Ultimate Global Quest Exchange
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Browse Listings</a>
+      <a href="index.html#how">How It Works</a>
+      <a href="sell.html">Sell an Animal</a>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="icon-btn" title="Wishlist" id="navWishBtn" onclick="location.href='account.html'" aria-label="Wishlist">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1F2320" stroke-width="1.8"><path d="M12 21s-7.5-4.6-10-9.3C.5 8 2 4 6 4c2.3 0 3.8 1.3 4.9 2.8C12 5.3 13.5 4 15.8 4c4 0 5.7 4 4 7.7C19.5 16.4 12 21 12 21z"/></svg>
+        <span class="badge" id="wishCount">2</span>
+      </button>
+      <button type="button" class="icon-btn" title="Notifications" aria-label="Notifications">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1F2320" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <span class="badge">3</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="authBtn" onclick="location.href='auth.html'">Log In</button>
+      <button type="button" class="btn btn-cta" onclick="location.href='sell.html'">List Animal</button>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">For Outfitters &amp; Landowners</div>
+    <h1>Stop calling around for a price. <em>Just look it up.</em></h1>
+    <p>Ultimate Global Quest Exchange is where farms list real animals at real prices, and outfitters find them — no phone tag, no guesswork.</p>
+    <div class="hero-ctas">
+      <button type="button" class="btn btn-cta btn-lg" onclick="document.getElementById('listings').scrollIntoView({behavior:'smooth'})">Browse Inventory</button>
+      <a href="sell.html" class="btn-textlink">List an animal instead →</a>
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="hero-panel-top">
+      <span><span class="live-dot"></span>On the exchange now</span>
+    </div>
+    <div class="panel-row"><div><span class="sp">Cape Buffalo</span><span class="meta">44"+ · Limpopo</span></div><div class="price up">R 185,000</div></div>
+    <div class="panel-row"><div><span class="sp">Sable Bull</span><span class="meta">44"+ · Free State</span></div><div class="price flat">R 120,000</div></div>
+    <div class="panel-row"><div><span class="sp">Kudu Bull</span><span class="meta">&gt;50" · North West</span></div><div class="price up">R 35,000</div></div>
+    <div class="panel-row"><div><span class="sp">Impala Ram</span><span class="meta">Trophy · Limpopo</span></div><div class="price up">R 4,500</div></div>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="tickerTrack"></div>
+</div>
+
+<section class="section" id="listings">
+  <div class="section-head">
+    <div>
+      <h2>Current listings</h2>
+      <p>187 listings, 6 provinces, updated daily.</p>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <select id="fSpecies" class="grow">
+      <option value="">All species</option>
+      <option>Buffalo</option>
+      <option>Kudu</option>
+      <option>Sable</option>
+      <option>Blue Wildebeest</option>
+      <option>Impala</option>
+      <option>Warthog</option>
+      <option>Zebra</option>
+    </select>
+    <select id="fProvince">
+      <option value="">All provinces</option>
+      <option>Limpopo</option>
+      <option>Free State</option>
+      <option>North West</option>
+      <option>Eastern Cape</option>
+    </select>
+    <select id="fVerified">
+      <option value="">Measured &amp; unmeasured</option>
+      <option value="yes">Measured only</option>
+    </select>
+    <select id="fStatus">
+      <option value="">All listings</option>
+      <option value="live">Live only</option>
+      <option value="sold">Sold archive</option>
+    </select>
+    <input id="fMax" type="number" placeholder="Max price (ZAR)">
+    <button type="button" class="btn btn-ghost" onclick="resetFilters()">Reset</button>
+  </div>
+
+  <div class="listing-grid" id="listingBody"></div>
+</section>
+
+<section class="section" id="how">
+  <div class="section-head">
+    <div>
+      <h2>Your 3-step plan</h2>
+      <p>No matter which side you're on, it's this simple.</p>
+    </div>
+  </div>
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="num">01</div>
+      <h3>List it or find it</h3>
+      <p>Sellers list an animal in minutes. Buyers search by species, size, and price.</p>
+    </div>
+    <div class="how-card">
+      <div class="num">02</div>
+      <h3>Get matched</h3>
+      <p>Save what you're after to your Wishlist. We'll tell you the moment it appears.</p>
+    </div>
+    <div class="how-card">
+      <div class="num">03</div>
+      <h3>Close the deal</h3>
+      <p>Agree the price on the platform. No more chasing calls or waiting on quotes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="sell">
+  <div class="section-head">
+    <div>
+      <h2>Selling an animal?</h2>
+      <p>Two ways to get listed — pick whichever is easier for you.</p>
+    </div>
+  </div>
+  <div class="how-grid">
+    <div class="how-card">
+      <h3>List it yourself</h3>
+      <p>Add the species, size, price and photos directly. Live in minutes.</p>
+    </div>
+    <div class="how-card">
+      <h3>Send it to us</h3>
+      <p>WhatsApp or email us the details. We'll build the listing for you.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="logo footer-logo"><span class="mark-badge footer-mark-badge">UGQ</span>Ultimate Global Quest Exchange</div>
+    <div class="footer-links">
+      <div>
+        <h4>Marketplace</h4>
+        <a href="index.html">Browse Listings</a>
+        <a href="sell.html">List an Animal</a>
+        <a href="account.html">Wishlist</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="index.html#how">How It Works</a>
+        <a href="#">For Outfitters</a>
+        <a href="#">For Landowners</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom wrap">© 2026 Ultimate Global Quest Exchange. A Tekki (Pty) Ltd platform.</div>
+</footer>
+
+<script>
+
+// Fallback sample data — only shown if the database has no listings yet
+// (e.g. a brand-new deployment before any sellers have listed anything).
+const sampleListings = [
+  {sp:"Cape Buffalo", icon:"🐃", grade:'44" and above', town:"Vaalwater", prov:"Limpopo", verified:true, price:185000, bg:"linear-gradient(135deg,#2C4C3B,#3d6b52)", status:"live"},
+  {sp:"Cape Buffalo", icon:"🐃", grade:'36" and below', town:"Groot Marico", prov:"North West", verified:false, price:100000, bg:"linear-gradient(135deg,#2C4C3B,#3d6b52)", status:"sold", soldDate:"28 Jun 2026"},
+  {sp:"Sable Bull", icon:"🦌", grade:'44"+', town:"Reitz", prov:"Free State", verified:true, price:120000, bg:"linear-gradient(135deg,#1E362A,#2C4C3B)", status:"live"},
+  {sp:"Sable Bull", icon:"🦌", grade:"up to 44\"", town:"Reitz", prov:"Free State", verified:true, price:80000, bg:"linear-gradient(135deg,#1E362A,#2C4C3B)", status:"sold", soldDate:"3 Jul 2026"},
+  {sp:"Kudu Bull", icon:"🦬", grade:'>50"', town:"Groot Marico", prov:"North West", verified:true, price:35000, bg:"linear-gradient(135deg,#3d6b52,#D4A373)", status:"live"},
+  {sp:"Kudu Bull", icon:"🦬", grade:'<50"', town:"Modimolle", prov:"Limpopo", verified:false, price:25000, bg:"linear-gradient(135deg,#3d6b52,#D4A373)", status:"live"},
+  {sp:"Blue Wildebeest", icon:"🐂", grade:"Golden", town:"Cradock", prov:"Eastern Cape", verified:false, price:28000, bg:"linear-gradient(135deg,#2C4C3B,#B9865B)", status:"live"},
+  {sp:"Blue Wildebeest", icon:"🐂", grade:"Standard blue", town:"Reitz", prov:"Free State", verified:true, price:16000, bg:"linear-gradient(135deg,#2C4C3B,#B9865B)", status:"sold", soldDate:"30 Jun 2026"},
+  {sp:"Impala Ram", icon:"🦌", grade:"Trophy, 24\"+", town:"Vaalwater", prov:"Limpopo", verified:true, price:4500, bg:"linear-gradient(135deg,#1E362A,#3d6b52)", status:"live"},
+  {sp:"Impala Ram", icon:"🦌", grade:"Cull ram", town:"Vaalwater", prov:"Limpopo", verified:false, price:3000, bg:"linear-gradient(135deg,#1E362A,#3d6b52)", status:"live"},
+  {sp:"Warthog", icon:"🐗", grade:"Trophy", town:"Cradock", prov:"Eastern Cape", verified:false, price:4500, bg:"linear-gradient(135deg,#3d6b52,#2C4C3B)", status:"live"},
+  {sp:"Zebra", icon:"🦓", grade:"Standard", town:"Reitz", prov:"Free State", verified:true, price:9500, bg:"linear-gradient(135deg,#B9865B,#2C4C3B)", status:"live"},
+];
+const SPECIES_ICON = {"Cape Buffalo":"🐃","Kudu":"🦬","Sable":"🦌","Blue Wildebeest":"🐂","Impala":"🦌","Warthog":"🐗","Zebra":"🦓"};
+const SPECIES_BG = "linear-gradient(135deg,#2C4C3B,#3d6b52)";
+
+let listings = sampleListings;
+let currentUser = null;
+let wished = new Set();
+
+async function loadListings(){
+  const { data, error } = await supabase
+    .from('listings')
+    .select('*')
+    .in('status', ['live','reserved','sold'])
+    .order('created_at', { ascending: false });
+
+  if(error){
+    console.error('loadListings failed:', error.message);
+    toast("Couldn't reach the exchange — showing sample listings instead.", 'error');
+  }
+
+  if(data && data.length > 0){
+    listings = data.map(row => ({
+      id: row.id,
+      sp: row.species, grade: row.grade, town: row.town, prov: row.province,
+      verified: row.verified, price: row.price, status: row.status,
+      soldDate: row.sold_date, icon: SPECIES_ICON[row.species] || "🦌", bg: SPECIES_BG,
+    }));
+  }
+  render();
+}
+
+async function loadWishlistState(){
+  if(!currentUser) return;
+  const { data } = await supabase.from('saved_listings').select('listing_id').eq('user_id', currentUser.id);
+  if(data) wished = new Set(data.map(r => r.listing_id));
+}
+
+function fmt(n){ return "R " + Number(n).toLocaleString("en-ZA"); }
+
+function render(){
+  const sp = document.getElementById('fSpecies').value;
+  const prov = document.getElementById('fProvince').value;
+  const ver = document.getElementById('fVerified').value;
+  const max = parseFloat(document.getElementById('fMax').value);
+  const status = document.getElementById('fStatus').value;
+
+  const grid = document.getElementById('listingBody');
+  grid.innerHTML = '';
+
+  listings.forEach((l, i) => {
+    const spMatch = sp === "" || l.sp.includes(sp);
+    const provMatch = prov === "" || l.prov === prov;
+    const verMatch = ver === "" || (ver === "yes" && l.verified);
+    const maxMatch = isNaN(max) || l.price <= max;
+    const statusMatch = status === "" || l.status === status;
+    if(!(spMatch && provMatch && verMatch && maxMatch && statusMatch)) return;
+
+    const isSold = l.status === "sold";
+    const key = l.id != null ? l.id : i;
+    const linkTarget = l.id != null ? `listing.html?id=${l.id}` : 'listing.html';
+    const tile = document.createElement('div');
+    tile.className = 'tile' + (isSold ? ' is-sold' : '');
+    tile.innerHTML = `
+      <div class="tile-photo" style="background:${l.bg};position:relative;">
+        <span class="verified ${l.verified ? 'yes':'no'} tile-verified">${l.verified ? '✓ Measured' : 'Unverified'}</span>
+        ${isSold ? '' : `
+        <button type="button" class="tile-wish ${wished.has(key) ? 'active':''}" data-key="${key}" title="Save to Wishlist" aria-label="Save to Wishlist">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.5 8 2 4 6 4c2.3 0 3.8 1.3 4.9 2.8C12 5.3 13.5 4 15.8 4c4 0 5.7 4 4 7.7C19.5 16.4 12 21 12 21z"/></svg>
+        </button>`}
+        ${l.icon}
+        ${isSold ? '<div class="sold-stamp"><span>Sold</span></div>' : ''}
+      </div>
+      <div class="tile-body">
+        <p class="tile-species">${esc(l.sp)}</p>
+        <p class="tile-grade">${esc(l.grade)}</p>
+        <div class="tile-location">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.7-6-11a6 6 0 1112 0c0 5.3-6 11-6 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          ${esc(l.town)}, ${esc(l.prov)}
+        </div>
+        <div class="tile-foot">
+          <span class="tile-price">${fmt(l.price)}</span>
+          <button type="button" class="buy-btn" onclick="location.href='${linkTarget}'">${isSold ? 'Details' : 'View'}</button>
+        </div>
+        ${isSold ? `<p class="sold-date">Sold ${l.soldDate}</p>` : ''}
+      </div>
+    `;
+    grid.appendChild(tile);
+  });
+
+  document.querySelectorAll('.tile-wish').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if(!currentUser){ window.location.href = 'auth.html'; return; }
+      const key = btn.dataset.key;
+      const isRealId = listings.some(l => String(l.id) === key);
+      if(wished.has(key)){
+        wished.delete(key);
+        btn.classList.remove('active');
+        if(isRealId) await supabase.from('saved_listings').delete().eq('user_id', currentUser.id).eq('listing_id', key);
+      } else {
+        wished.add(key);
+        btn.classList.add('active');
+        if(isRealId) await supabase.from('saved_listings').insert({ user_id: currentUser.id, listing_id: key });
+      }
+      document.getElementById('wishCount').textContent = wished.size;
+    });
+  });
+}
+
+function resetFilters(){
+  document.getElementById('fSpecies').value = '';
+  document.getElementById('fProvince').value = '';
+  document.getElementById('fVerified').value = '';
+  document.getElementById('fStatus').value = '';
+  document.getElementById('fMax').value = '';
+  render();
+}
+
+['fSpecies','fProvince','fVerified','fStatus','fMax'].forEach(id => {
+  document.getElementById(id).addEventListener('input', render);
+});
+
+(async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if(session){
+    currentUser = session.user;
+    document.getElementById('navWishBtn').title = 'My Account';
+    const authBtn = document.getElementById('authBtn');
+    authBtn.textContent = 'Log Out';
+    authBtn.onclick = async () => { await supabase.auth.signOut(); location.reload(); };
+  }
+  await loadWishlistState();
+  document.getElementById('wishCount').textContent = wished.size;
+  await loadListings();
+})();
+
+// Ticker
+const tickerData = [
+  {sp:"Buffalo", price:"R185,000", dir:"up"},
+  {sp:"Kudu", price:"R35,000", dir:"flat"},
+  {sp:"Sable", price:"R120,000", dir:"up"},
+  {sp:"Impala", price:"R4,500", dir:"flat"},
+  {sp:"Blue Wildebeest", price:"R28,000", dir:"down"},
+  {sp:"Warthog", price:"R4,500", dir:"flat"},
+  {sp:"Zebra", price:"R9,500", dir:"up"},
+];
+const track = document.getElementById('tickerTrack');
+const symbol = {up:"▲", down:"▼", flat:"—"};
+let html = '';
+for(let r=0; r<2; r++){
+  tickerData.forEach(t => {
+    html += `<div class="ticker-item"><b>${t.sp}</b> ${t.price} <span class="t-${t.dir}">${symbol[t.dir]}</span></div>`;
+  });
+}
+track.innerHTML = html;
+</script>
+</body>
+</html>
