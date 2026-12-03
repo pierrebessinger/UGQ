@@ -107,7 +107,7 @@ function showTab(name){
 const loadReviewQueue = guarded(async function(){
   const { data, error } = await supabase
     .from('listings')
-    .select('id, species, grade, price, town, province, seller_id, profiles(email)')
+    .select('id, species, grade, price, town, province, listing_sellers(contact_name, contact_phone)')
     .eq('status', 'pending_review')
     .order('created_at', { ascending: true });
   if(error) throw error;
@@ -121,12 +121,13 @@ const loadReviewQueue = guarded(async function(){
   empty.style.display = 'none';
 
   data.forEach(row => {
+    const seller = Array.isArray(row.listing_sellers) ? row.listing_sellers[0] : row.listing_sellers;
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><b>${esc(row.species)}</b><br><span style="color:rgba(31,35,32,0.5);font-size:12px;">${esc(row.grade)}</span></td>
       <td>${fmtZAR(row.price)}</td>
       <td>${esc(row.town)}, ${esc(row.province)}</td>
-      <td>${esc(row.profiles?.email) || 'unknown'}</td>
+      <td>${seller ? esc(seller.contact_name) + '<br><span style="color:rgba(31,35,32,0.5);font-size:12px;">' + esc(seller.contact_phone) + '</span>' : 'unknown'}</td>
       <td>
         <div class="row-actions">
           <button type="button" class="btn-sm btn-approve" data-id="${esc(row.id)}" data-action="live">Approve</button>
@@ -142,9 +143,19 @@ const loadReviewQueue = guarded(async function(){
   });
 });
 
+// A listing can only go live once an admin has checked its permit status.
+// The database enforces this too (it refuses live/sold without a permit status).
 const setStatus = guarded(async function(id, status, btn){
-  setBusy(btn, true, '…');
-  const { error } = await supabase.from('listings').update({ status }).eq('id', id);
+  const changes = { status };
+  if(status === 'live'){
+    const permit = window.prompt('Permit status shown to buyers (e.g. "Domestic species, no permit needed - checked"). Only approve once you have checked.');
+    if(!permit || !permit.trim()) return;
+    changes.permit_status = permit.trim().slice(0, 200);
+    changes.permit_checked_at = new Date().toISOString();
+  }
+  if(status === 'sold') changes.sold_date = new Date().toISOString().slice(0, 10);
+  setBusy(btn, true, '...');
+  const { error } = await supabase.from('listings').update(changes).eq('id', id);
   if(error){ setBusy(btn, false); throw error; }
   toast(status === 'live' ? 'Listing approved.' : 'Listing updated.', 'success');
   await Promise.all([loadReviewQueue(), loadAllListings()]);
@@ -162,41 +173,42 @@ const loadUsers = guarded(async function(){
   if(!data) return;
 
   data.forEach(u => {
+    const isAdminRow = u.role === 'admin';
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>${esc(u.email) || '—'}</td>
-      <td>
-        <select class="role-select" data-id="${esc(u.id)}" data-field="role">
+      <td>${esc(u.email) || '-'}</td>
+      <td>${isAdminRow ? '<b>Admin</b>' : `
+        <select class="role-select" data-id="${esc(u.id)}" data-status="${esc(u.membership_status)}">
           <option value="buyer" ${u.role==='buyer'?'selected':''}>Buyer</option>
           <option value="seller" ${u.role==='seller'?'selected':''}>Seller</option>
-          <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
-        </select>
+        </select>`}
       </td>
       <td><span class="pill ${esc(u.membership_status)}">${esc(u.membership_status)}</span></td>
-      <td>
+      <td>${isAdminRow ? '' : `
         <div class="row-actions">
-          <button type="button" class="btn-sm btn-approve" data-id="${esc(u.id)}" data-field="membership_status" data-value="approved">Approve</button>
-          <button type="button" class="btn-sm btn-reject" data-id="${esc(u.id)}" data-field="membership_status" data-value="rejected">Reject</button>
-        </div>
+          <button type="button" class="btn-sm btn-approve" data-id="${esc(u.id)}" data-role="${esc(u.role)}" data-value="approved">Approve</button>
+          <button type="button" class="btn-sm btn-reject" data-id="${esc(u.id)}" data-role="${esc(u.role)}" data-value="rejected">Reject</button>
+        </div>`}
       </td>
     `;
     body.appendChild(tr);
   });
 
-  body.querySelectorAll('select[data-field]').forEach(sel => {
-    sel.addEventListener('change', () => updateUser(sel.dataset.id, sel.dataset.field, sel.value));
+  body.querySelectorAll('select[data-status]').forEach(sel => {
+    sel.addEventListener('change', () => updateUser(sel.dataset.id, sel.dataset.status, sel.value));
   });
-  body.querySelectorAll('button[data-field]').forEach(btn => {
-    btn.addEventListener('click', () => updateUser(btn.dataset.id, btn.dataset.field, btn.dataset.value, btn));
+  body.querySelectorAll('button[data-value]').forEach(btn => {
+    btn.addEventListener('click', () => updateUser(btn.dataset.id, btn.dataset.value, btn.dataset.role, btn));
   });
 });
 
-const updateUser = guarded(async function(id, field, value, btn){
-  setBusy(btn, true, '…');
-  const { error } = await supabase.from('profiles').update({ [field]: value }).eq('id', id);
+// Goes through the secure database function, which refuses to create admins.
+const updateUser = guarded(async function(id, status, role, btn){
+  setBusy(btn, true, '...');
+  const { error } = await supabase.rpc('admin_set_member', { p_user: id, p_status: status, p_role: role });
   setBusy(btn, false);
   if(error) throw error;
-  toast('User updated.', 'success');
+  toast('Member updated.', 'success');
   loadUsers();
 });
 

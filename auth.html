@@ -128,14 +128,11 @@ const submitForm = guarded(async function(){
   setBusy(btn, true, mode === 'signup' ? 'Creating account…' : 'Logging in…');
 
   if(mode === 'signup'){
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    // The chosen role travels with the sign-up; the database trigger accepts only
+    // buyer or seller and always starts the member as an applicant.
+    const { error } = await supabase.auth.signUp({ email, password, options: { data: { role: selectedRole } } });
     if(error){ showMsg(error.message, 'error'); setBusy(btn, false); return; }
-    // Set the chosen role on the profile row the database trigger just created
-    if(data.user){
-      const { error: roleErr } = await supabase.from('profiles').update({ role: selectedRole }).eq('id', data.user.id);
-      if(roleErr) console.error('Could not set role:', roleErr.message);
-    }
-    showMsg('Account created. Check your email to confirm, then log in.', 'success');
+    showMsg('Account created. Check your email to confirm, then log in. UGQ approves new members before they can list or enquire.', 'success');
     showTab('login');
     setBusy(btn, false);
   } else {
