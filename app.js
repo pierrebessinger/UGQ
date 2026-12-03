@@ -6,7 +6,11 @@
 // pages that were each hand-edited under time pressure.
 // ============================================================
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// The CDN library is exposed as window.supabase. Replace it with the client
+// (guarded so the file is safe to load twice). Pages use the bare name `supabase`.
+if (typeof window.supabase.createClient === 'function') {
+  window.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
 
 /**
  * Escape a value before inserting it into innerHTML. Every field
